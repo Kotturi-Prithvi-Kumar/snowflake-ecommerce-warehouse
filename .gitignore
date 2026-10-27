@@ -33,3 +33,24 @@ Thumbs.db
 
 # Power BI temporary files
 *.pbit.tmp
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Credentials and environment variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local datasets
+data/raw/*.csv
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
