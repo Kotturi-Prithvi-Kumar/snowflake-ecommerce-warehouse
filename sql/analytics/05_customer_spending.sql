@@ -1,0 +1,46 @@
+-- Top 10 customers by delivered product spending
+-- Grain: one row per unique customer
+
+WITH customer_spending AS (
+    SELECT
+        c.CUSTOMER_UNIQUE_ID,
+
+        COUNT(DISTINCT f.ORDER_ID) AS TOTAL_ORDERS,
+
+        COUNT(*) AS TOTAL_ITEMS,
+
+        ROUND(SUM(f.PRODUCT_REVENUE), 2)
+            AS TOTAL_SPENDING,
+
+        ROUND(
+            SUM(f.PRODUCT_REVENUE)
+            / NULLIF(COUNT(DISTINCT f.ORDER_ID), 0),
+            2
+        ) AS AVG_ORDER_VALUE
+
+    FROM ECOMMERCE_DB.MARTS.FACT_ORDER_ITEMS f
+
+    INNER JOIN ECOMMERCE_DB.MARTS.DIM_CUSTOMERS c
+        ON f.CUSTOMER_ID = c.CUSTOMER_ID
+
+    WHERE f.ORDER_STATUS = 'delivered'
+      AND f.IS_VALID_FINANCIAL_RECORD = TRUE
+
+    GROUP BY c.CUSTOMER_UNIQUE_ID
+)
+
+SELECT
+    CUSTOMER_UNIQUE_ID,
+    TOTAL_ORDERS,
+    TOTAL_ITEMS,
+    TOTAL_SPENDING,
+    AVG_ORDER_VALUE,
+
+    DENSE_RANK() OVER (
+        ORDER BY TOTAL_SPENDING DESC
+    ) AS SPENDING_RANK
+
+FROM customer_spending
+
+ORDER BY TOTAL_SPENDING DESC, CUSTOMER_UNIQUE_ID
+LIMIT 10;

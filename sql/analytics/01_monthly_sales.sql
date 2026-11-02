@@ -1,0 +1,28 @@
+-- Monthly delivered product sales
+-- Grain: one row per purchase month
+-- Excludes non-delivered orders
+
+SELECT
+    DATE_TRUNC(
+        'MONTH',
+        ORDER_PURCHASE_TIMESTAMP
+    )::DATE AS SALES_MONTH,
+
+    COUNT(DISTINCT ORDER_ID) AS TOTAL_ORDERS,
+
+    ROUND(SUM(PRODUCT_REVENUE), 2)
+        AS DELIVERED_PRODUCT_SALES,
+
+    ROUND(
+        SUM(PRODUCT_REVENUE)
+        / NULLIF(COUNT(DISTINCT ORDER_ID), 0),
+        2
+    ) AS AVG_ORDER_VALUE
+
+FROM ECOMMERCE_DB.MARTS.FACT_ORDER_ITEMS
+
+WHERE ORDER_STATUS = 'delivered'
+AND IS_VALID_FINANCIAL_RECORD = TRUE
+
+GROUP BY 1
+ORDER BY 1;
